@@ -532,6 +532,25 @@ const REVIEWS = [
   prev.onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
   next.onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
   track.addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync); sync();
+
+  /* autoplay: one card every 4 s, back to the start after the last; pauses while the user
+     hovers, touches or focuses the carousel, while it is off screen, and for reduced motion */
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let visible = false, held = false, timer = 0;
+  const tick = () => {
+    if (!visible || held || document.hidden) return;
+    const atEnd = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step(), behavior: "smooth" });
+  };
+  const restart = () => { clearInterval(timer); timer = setInterval(tick, 4000); };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) restart(); }, { threshold: .4 }).observe(track);
+  const hold = () => { held = true; }, release = () => { held = false; restart(); };
+  track.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold(); });
+  track.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") release(); });
+  track.addEventListener("touchstart", hold, { passive: true });
+  track.addEventListener("touchend", () => setTimeout(release, 3000), { passive: true });
+  track.addEventListener("focusin", hold); track.addEventListener("focusout", release);
+  [prev, next].forEach(b => b.addEventListener("click", restart));
 })();
 
 /* whatsapp preview */
