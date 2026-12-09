@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#15130f">
+<title>Bee Karting — крытый картинг в Астане</title>
+<meta name="description" content="Крытый картинг в ТРЦ «Евразия-3»: цены на заезды и заявка в WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800;900&family=Golos+Text:wght@400;500;600;700&family=Tektur:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#f5c400;      /* the price board on their wall */
+  --ink:#15130f;
+  --slab:#2b2a27;       /* parking concrete, dark */
+  --concrete:#d9d7d1;
+  --led:#ff3a24;        /* lap timer */
+  --dim:#5d594f;
+  --display:"Tektur",system-ui,sans-serif;
+  --text:"Golos Text",system-ui,sans-serif;
+  --digits:"Doto",ui-monospace,monospace;
+  --pad:clamp(20px,4vw,56px);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --hazard:repeating-linear-gradient(135deg,var(--board) 0 14px,var(--ink) 14px 28px);
+  --checker:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/18px 18px;
+}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--board);color:var(--ink);font:400 17px/1.55 var(--text)}
+img{max-width:100%}
+a{color:inherit}
+button,a,[role=button]{touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dark :focus-visible,.board :focus-visible{outline-color:var(--board)}
+
+.demo{background:var(--ink);color:var(--board);font:500 13px/1.4 var(--text);padding:8px var(--pad);text-align:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:0;border-radius:6px;background:var(--ink);color:var(--board);font:700 17px/1.1 var(--text);text-decoration:none;transition:transform 140ms var(--ease-out),background-color 140ms ease}
+.btn:active{transform:scale(.97)}
+.btn.light{background:var(--board);color:var(--ink)}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#000}.btn.light:hover{background:#ffd42e}.btn.line:hover{background:rgba(0,0,0,.06)}}
+
+/* header */
+.top{display:flex;align-items:center;gap:20px;padding:16px var(--pad)}
+.mark{font:800 24px/1 var(--display);text-decoration:none;letter-spacing:.01em}
+.open{margin-left:auto;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.open i{width:9px;height:9px;border-radius:50%;background:#1f8a3a;box-shadow:0 0 0 3px rgba(31,138,58,.18)}
+.open.closed i{background:var(--led);box-shadow:0 0 0 3px rgba(255,58,36,.2)}
+.top .btn{min-height:44px;padding:0 18px;font-size:15px}
+.mark,.top .btn{white-space:nowrap}
+@media (max-width:400px){.top .x{display:none}.kart .pr{white-space:normal;min-width:0;font-size:14px}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:clamp(560px,calc(100svh - 110px),820px)}
+.hero-copy{padding:clamp(28px,5vw,72px) var(--pad) clamp(36px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
+.hero h1{margin:0;font:800 clamp(40px,5.1vw,84px)/.96 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.hero h1 span{display:block}
+.hero p.sub{margin:24px 0 0;max-width:40ch;font-size:19px}
+.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:32px}
+.from{font-weight:600}
+.from b{font:800 24px/1 var(--display)}
+.shot{position:relative;margin:0;overflow:hidden;background:var(--ink)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%}
+.shot::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:18px;background:var(--hazard)}
+.shot figcaption{position:absolute;z-index:1;right:16px;bottom:14px;color:#fff;font-size:13px;opacity:.75}
+
+.checker{height:18px;background:var(--checker)}
+
+/* the board: prices + start lights */
+.board{background:var(--ink);color:#f1efe9;padding:clamp(64px,9vw,120px) var(--pad)}
+.wrap{max-width:1200px;margin:0 auto}
+h2{margin:0;font:800 clamp(32px,4.2vw,56px)/1 var(--display);letter-spacing:-.005em}
+.lede{margin:16px 0 0;max-width:56ch;font-size:18px}
+.board .lede{color:#b9b5aa}
+.board-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:44px;align-items:stretch}
+.led{border-radius:10px;background:#0b0a08 radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px) 0 0/7px 7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 40px rgba(0,0,0,.8);padding:22px clamp(16px,2.5vw,28px) 24px}
+.prices{width:100%;border-collapse:collapse}
+.prices th{font:600 14px/1.3 var(--text);color:#9a968c;text-align:right;padding:0 0 12px}
+.prices th:first-child{text-align:left}
+.prices th small{display:block;font-weight:400;color:#6f6b62}
+.prices td{padding:9px 0;border-top:1px solid rgba(255,255,255,.07);text-align:right;font:900 clamp(22px,2.6vw,34px)/1 var(--digits);color:var(--led);text-shadow:0 0 12px rgba(255,58,36,.45);white-space:nowrap}
+.prices td:first-child{text-align:left;color:#f1efe9;text-shadow:none;font:600 16px/1 var(--text)}
+.prices td u{text-decoration:none;font:600 14px/1 var(--text);color:#9a968c;text-shadow:none;margin-left:4px}
+.board .note{margin:14px 0 0;color:#8d897f;font-size:14px}
+
+.start{display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.start h3{margin:0;font:800 24px/1.1 var(--display)}
+.start p{margin:6px 0 0;color:#b9b5aa;font-size:15px}
+.lights{display:flex;gap:10px;justify-content:space-between;padding:14px;border-radius:8px;background:#1d1c19}
+.lights i{flex:1;aspect-ratio:1;max-width:56px;border-radius:50%;background:#3a1612;box-shadow:inset 0 -4px 8px rgba(0,0,0,.5)}
+.lights i.on{background:var(--led);box-shadow:0 0 18px rgba(255,58,36,.75),inset 0 -4px 8px rgba(0,0,0,.25)}
+.readout{font:900 clamp(40px,5vw,60px)/1 var(--digits);color:var(--led);text-shadow:0 0 14px rgba(255,58,36,.5);min-height:1em}
+.readout small{font:600 15px/1.3 var(--text);color:#b9b5aa;text-shadow:none;display:block;margin-top:8px}
+.start .btn{width:100%}
+
+/* photo strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ink)}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:7/5.2;object-fit:cover}
+@media (max-width:760px){.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;overscroll-behavior-x:contain}.strip img{flex:0 0 78%;scroll-snap-align:start}}
+
+/* booking */
+.book-sec{padding:clamp(64px,9vw,120px) var(--pad)}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;margin-top:40px;align-items:start}
+.step{border:0;margin:0 0 30px;padding:0;min-width:0}
+.step legend,.step .lbl{padding:0;margin:0 0 12px;font-weight:700;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip span{display:flex;flex-direction:column;justify-content:center;min-height:50px;padding:8px 16px;border-radius:6px;background:rgba(21,19,15,.06);box-shadow:inset 0 0 0 2px rgba(21,19,15,.22);font-weight:600;line-height:1.2;transition:transform 140ms var(--ease-out),background-color 120ms ease,box-shadow 120ms ease}
+.chip small{font-weight:400;font-size:13px;color:var(--dim)}
+.chip input:checked+span{background:var(--ink);color:var(--board);box-shadow:none}
+.chip input:checked+span small{color:#c9b04a}
+.chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.chip input:active:not(:disabled)+span{transform:scale(.96)}
+.chip input:disabled+span{color:rgba(21,19,15,.4);background:transparent;box-shadow:inset 0 0 0 1px rgba(21,19,15,.15);text-decoration:line-through}
+.fleet{display:grid;gap:8px;max-width:620px}
+.kart{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(21,19,15,.22);transition:background-color 120ms ease,box-shadow 120ms ease}
+.kart.on{background:var(--ink);color:var(--board);box-shadow:none}
+.kart .nm{flex:1;min-width:0;font-weight:700;line-height:1.25}
+.kart .nm small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.kart.on .nm small{color:#c9b04a}
+.kart .pr{font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kart .stepper{flex:none}
+.kart.on .stepper{box-shadow:inset 0 0 0 2px rgba(245,196,0,.35)}
+.kart .stepper button{width:44px;height:44px;font-size:22px}
+.kart .stepper output{min-width:34px;font-size:22px}
+.days .chip span{min-width:72px;align-items:center}
+.hint{margin:10px 0 0;color:var(--dim);font-size:14px}
+.stepper{display:inline-flex;align-items:center;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(21,19,15,.22)}
+.stepper button{width:54px;height:54px;border:0;background:none;font-size:26px;line-height:1;transition:transform 120ms var(--ease-out)}
+.stepper button:active{transform:scale(.9)}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{min-width:56px;text-align:center;font:800 26px/1 var(--display)}
+
+.ticket{position:sticky;top:20px;background:var(--ink);color:#f1efe9;border-radius:10px;overflow:hidden}
+.ticket .flag{height:14px;background:var(--checker);background-size:14px 14px}
+.ticket .in{padding:22px 22px 22px}
+.ticket h3{margin:0;font:800 26px/1.1 var(--display);color:var(--board)}
+.ticket .when{margin:6px 0 0;color:#b9b5aa;font-weight:500}
+.rows{margin:18px 0 0;display:grid;gap:8px;font-size:15px}
+.rows div{display:flex;justify-content:space-between;gap:12px}
+.rows dt{color:#9a968c}.rows dd{margin:0;font-weight:600;text-align:right}
+.total{display:flex;align-items:baseline;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.18)}
+.total span{font-weight:600}
+.total b{font:900 38px/1 var(--digits);color:var(--led);text-shadow:0 0 12px rgba(255,58,36,.45)}
+.total b u{text-decoration:none;font:600 16px/1 var(--text);color:#b9b5aa;text-shadow:none;margin-left:4px}
+.ticket .btn{width:100%;margin-top:18px}
+.ticket .pay{margin:12px 0 0;color:#8d897f;font-size:14px;text-align:center}
+
+/* groups */
+.groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--ink);color:#f1efe9}
+.groups figure{margin:0;position:relative;min-height:420px}
+.groups img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.groups .txt{padding:clamp(48px,7vw,96px) var(--pad);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.groups p{margin:16px 0 26px;max-width:46ch;color:#cfcbc1;font-size:18px}
+
+/* find the entrance */
+.reviews{padding:clamp(56px,8vw,104px) var(--pad);background:var(--board)}
+.rv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.rv-score{margin:0;font:800 clamp(110px,17vw,220px)/.8 var(--display);letter-spacing:-.03em}
+.rv h2{margin:0}
+.rv-stars{margin:10px 0 0;font-size:26px;letter-spacing:4px;line-height:1}
+.rv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;max-width:1200px;margin:clamp(32px,5vw,56px) auto 0;padding:4px 2px 18px}
+.rv-track::-webkit-scrollbar{display:none}
+.rv-card{flex:0 0 min(360px,84%);scroll-snap-align:start;margin:0;display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;border-radius:8px;background:#fffdf4;box-shadow:0 1px 0 rgba(21,19,15,.12),0 10px 24px -14px rgba(21,19,15,.45)}
+.rv-who{display:flex;align-items:center;gap:12px}
+.rv-ava{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--board);font:800 17px/1 var(--display)}
+.rv-who b{display:block;font-size:16px}
+.rv-who small{display:block;font-size:13px;color:var(--dim)}
+.rv-card .st{color:#e3a400;font-size:19px;letter-spacing:2px;line-height:1}
+.rv-card blockquote{margin:0;font-size:16px;line-height:1.5;white-space:pre-line;flex:1}
+.rv-card a{align-self:flex-start;font-size:13px;font-weight:600;color:var(--dim);text-underline-offset:3px}
+.rv-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.rv-nav{display:flex;gap:8px}
+.rv-nav button{width:48px;height:48px;border:0;border-radius:6px;background:var(--ink);color:var(--board);font-size:26px;line-height:1;transition:transform 120ms var(--ease-out),opacity 150ms ease}
+.rv-nav button:active{transform:scale(.94)}
+.rv-nav button:disabled{opacity:.3;cursor:default}
+@media (max-width:640px){.rv-nav{display:none}}
+@media (max-width:640px){.rv{grid-template-columns:1fr;gap:12px}}
+.find{padding:clamp(64px,9vw,120px) var(--pad);background:var(--concrete)}
+.find-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;margin-top:40px}
+.route{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:26px}
+.route li{counter-increment:s;display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.route li::before{content:counter(s);display:grid;place-items:center;width:56px;height:56px;border-radius:6px;background:var(--board);box-shadow:inset 0 -5px 0 var(--ink);color:var(--ink);font:800 26px/1 var(--display)}
+.route b{display:block;font-size:19px}
+.route p{margin:4px 0 0;color:#46433c}
+.side{display:grid;gap:26px;align-content:start}
+.side h3{margin:0 0 10px;font:800 20px/1.1 var(--display)}
+.hours{margin:0;display:grid;gap:6px}
+.hours div{display:flex;justify-content:space-between;max-width:300px;padding-bottom:6px;border-bottom:1px solid rgba(21,19,15,.15)}
+.hours dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.contacts{display:flex;flex-wrap:wrap;gap:10px}
+
+footer{background:var(--ink);color:#8d897f;padding:28px var(--pad) calc(28px + env(safe-area-inset-bottom));font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* mobile dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;gap:12px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:#f1efe9;transform:translateY(110%);transition:transform 260ms var(--ease-out)}
+.dock.on{transform:none}
+.dock div{flex:1;min-width:0}
+.dock small{display:block;color:#b9b5aa;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock b{font:900 24px/1.1 var(--digits);color:var(--led)}
+.dock .btn{min-height:48px;padding:0 18px}
+
+dialog{border:0;border-radius:10px;padding:0;max-width:min(440px,calc(100% - 32px));background:#f1efe9;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg{padding:24px}
+.dlg h3{margin:0;font:800 22px/1.1 var(--display)}
+.wa{margin:16px 0 0;padding:14px 16px;border-radius:10px 10px 10px 2px;background:#dcf8c6;white-space:pre-line;font-size:16px}
+.dlg .note{margin:12px 0 0;color:var(--dim);font-size:14px}
+.dlg .row{display:flex;gap:10px;margin-top:18px}
+.dlg .row>*{flex:1}
+
+@media (max-width:980px){
+  .board-grid{grid-template-columns:1fr}
+  .book{grid-template-columns:1fr}
+  .ticket{position:relative;top:0;max-width:460px}
+  .find-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .top .open{display:none}
+  .top .btn{margin-left:auto}
+  .hero{grid-template-columns:1fr;min-height:0;max-height:none}
+  .shot{order:-1;height:44svh;min-height:260px}
+  .shot::before{left:0;right:0;top:auto;bottom:0;width:auto;height:14px}
+  .hero-copy{padding-top:28px}
+  .hero p.sub{font-size:17px}
+  .kart{flex-wrap:wrap;gap:6px 12px}
+  .kart .nm{flex-basis:100%}
+  .kart .pr{flex:1}
+  .groups{grid-template-columns:1fr}
+  .groups figure{min-height:260px}
+  .dock{display:flex}
+}
+@media (max-width:560px){
+  .prices thead{display:none}
+  .prices,.prices tbody,.prices tr{display:block}
+  .prices tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .prices tr:first-child{border-top:0;padding-top:0}
+  .prices td{border:0;padding:0;text-align:left;font-size:24px}
+  .prices td:first-child{grid-column:1/-1;margin-bottom:6px}
+  .prices td::before{content:attr(data-k);display:block;font:500 12px/1.3 var(--text);color:#9a968c;text-shadow:none;margin-bottom:4px;white-space:normal}
+  .prices td u{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dock{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="demo" role="note">Пример сайта для Bee Karting. Цены взяты с фото прайса в 2ГИС, заявки никуда не отправляются.</div>
+
+<header class="top">
+  <a class="mark" href="#">Bee Karting</a>
+  <span class="open" id="open"><i></i><span></span></span>
+  <a class="btn" href="#book">Посчитать<span class="x"> заезд</span></a>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-copy">
+    <h1 id="h1"><span>Газ в&nbsp;пол</span> <span>на&nbsp;−1&nbsp;этаже</span></h1>
+    <p class="sub">Крытый картинг в паркинге ТРЦ «Евразия-3». Бензиновые карты для взрослых и электрические Drift car для детей.</p>
+    <div class="cta">
+      <a class="btn" href="#book">Выбрать заезд</a>
+      <span class="from">от <b>4 000</b> тг за 5 минут</span>
+    </div>
+  </div>
+  <figure class="shot">
+    <img src="https://images.unsplash.com/photo-1729536071388-897eb5f3b111?auto=format&amp;fit=crop&amp;w=1200&amp;q=60"
+         srcset="https://images.unsplash.com/photo-1729536071388-897eb5f3b111?auto=format&amp;fit=crop&amp;w=700&amp;q=55 700w, https://images.unsplash.com/photo-1729536071388-897eb5f3b111?auto=format&amp;fit=crop&amp;w=1200&amp;q=60 1200w, https://images.unsplash.com/photo-1729536071388-897eb5f3b111?auto=format&amp;fit=crop&amp;w=1800&amp;q=60 1800w"
+         sizes="(max-width:760px) 100vw, 52vw" alt="Карт на трассе в подземном паркинге" fetchpriority="high" decoding="async">
+  </figure>
+</section>
+<div class="checker" aria-hidden="true"></div>
+
+<section class="board" id="prices" aria-labelledby="p-h">
+  <div class="wrap">
+    <h2 id="p-h">Цены на заезды</h2>
+    <p class="lede">Цена за один карт. Заезд идёт 5, 10 или 15 минут.</p>
+    <div class="board-grid">
+      <div class="led">
+        <table class="prices">
+          <thead><tr><th scope="col">Заезд</th><th scope="col">Картинг<small>1 место</small></th><th scope="col">Картинг<small>2 места</small></th><th scope="col">Drift car<small>для детей</small></th></tr></thead>
+          <tbody id="price-rows"></tbody>
+        </table>
+        <p class="note">Картинг на бензине, Drift car на электричестве.</p>
+      </div>
+      <div class="led start">
+        <div>
+          <h3>Проверьте реакцию</h3>
+          <p>Загорятся пять огней. Жмите, как только они погаснут, но не раньше.</p>
+        </div>
+        <div class="lights" id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="readout" id="readout" aria-live="polite">0.000<small>секунды</small></div>
+        <button class="btn light" type="button" id="go">Старт</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip" aria-label="Фото с трассы">
+  <img src="https://images.unsplash.com/photo-1682334863932-c746daff7cd9?auto=format&amp;fit=crop&amp;w=700&amp;h=520&amp;q=55" alt="Карт на крытой трассе" loading="lazy" decoding="async" width="700" height="520">
+  <img src="https://images.unsplash.com/photo-1658245142848-905b755354b3?auto=format&amp;fit=crop&amp;w=700&amp;h=520&amp;q=55" alt="Гонщик в шлеме за рулём карта" loading="lazy" decoding="async" width="700" height="520">
+  <img src="https://images.unsplash.com/photo-1753480864732-4f496e49720a?auto=format&amp;fit=crop&amp;w=700&amp;h=520&amp;q=55" alt="Карт проходит поворот на скорости" loading="lazy" decoding="async" width="700" height="520">
+  <img src="https://images.unsplash.com/photo-1625559513158-9d215f58d3ba?auto=format&amp;fit=crop&amp;w=700&amp;h=520&amp;q=55" alt="Визор шлема крупным планом" loading="lazy" decoding="async" width="700" height="520">
+</div>
+
+<section class="book-sec" id="book" aria-labelledby="b-h">
+  <div class="wrap">
+    <h2 id="b-h">Посчитать заезд</h2>
+    <p class="lede">Выберите карты для всей компании и день, сумма посчитается сразу. Заявка уйдёт администратору в WhatsApp.</p>
+    <div class="book">
+      <form id="form" onsubmit="return false">
+        <fieldset class="step"><legend>Сколько минут</legend><div class="chips" id="mins"></div></fieldset>
+        <fieldset class="step"><legend>Какие карты и сколько</legend>
+          <div class="fleet" id="fleet"></div>
+          <p class="hint" id="k-note">Можно взять разные карты в один заезд: например, детский, обычный и двухместный.</p>
+        </fieldset>
+        <fieldset class="step"><legend>Когда приедете</legend><div class="chips days" id="days"></div></fieldset>
+      </form>
+
+      <aside class="ticket" id="ticket" aria-label="Ваш заезд">
+        <div class="flag" aria-hidden="true"></div>
+        <div class="in">
+          <h3 id="t-name"></h3>
+          <p class="when" id="t-when"></p>
+          <dl class="rows" id="t-rows"></dl>
+          <div class="total"><span>Итого</span><b id="t-total"></b></div>
+          <button class="btn light" type="button" id="send">Отправить в WhatsApp</button>
+          <p class="pay">Администратор ответит в WhatsApp</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="groups" aria-labelledby="g-h">
+  <figure>
+    <img src="https://images.unsplash.com/photo-1642767049805-ea5be13ae9cc?auto=format&amp;fit=crop&amp;w=1100&amp;q=55" alt="Несколько картов на крытой трассе" loading="lazy" decoding="async">
+  </figure>
+  <div class="txt">
+    <h2 id="g-h">День рождения или заезд всей компанией</h2>
+    <p>Напишите, сколько вас и когда удобно. Администратор подберёт время и посчитает цену.</p>
+    <button class="btn light" type="button" id="group-btn">Написать про компанию</button>
+  </div>
+</section>
+
+<section class="reviews" id="reviews" aria-labelledby="r-h">
+  <div class="wrap rv">
+    <p class="rv-score" aria-hidden="true">4,8</p>
+    <div>
+      <h2 id="r-h">Оценка гостей в 2ГИС</h2>
+      <p class="rv-stars" aria-hidden="true">★★★★★</p>
+      <p class="lede">4,8 из 5 по 1539 оценкам, 544 отзыва. Вот что пишут те, кто уже катался.</p>
+    </div>
+  </div>
+  <div class="rv-track" id="rv-track" tabindex="0" aria-label="Отзывы гостей из 2ГИС"></div>
+  <div class="wrap rv-foot">
+    <a class="btn" href="https://2gis.kz/astana/firm/70000001038414748/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС</a>
+    <span class="rv-nav">
+      <button type="button" id="rv-prev" aria-label="Предыдущие отзывы">‹</button>
+      <button type="button" id="rv-next" aria-label="Следующие отзывы">›</button>
+    </span>
+  </div>
+</section>
+
+<section class="find" id="find" aria-labelledby="f-h">
+  <div class="wrap">
+    <h2 id="f-h">Как нас найти</h2>
+    <div class="find-grid">
+      <ol class="route">
+        <li><div><b>ТРЦ «Евразия-3»</b><p>Улица Алексея Петрова, 24а/1.</p></div></li>
+        <li><div><b>Лифт на −1</b><p>Спускайтесь в паркинг, картинг на цокольном этаже.</p></div></li>
+        <li><div><b>Рядом с бутиком Kimex</b><p>Если не нашли вход, позвоните, администратор подскажет.</p></div></li>
+      </ol>
+      <div class="side">
+        <div>
+          <h3>Часы работы</h3>
+          <dl class="hours">
+            <div><dt>Пн–Чт</dt><dd>14:00–24:00</dd></div>
+            <div><dt>Пт–Вс</dt><dd>12:00–24:00</dd></div>
+          </dl>
+        </div>
+        <div class="contacts">
+          <a class="btn" href="https://2gis.kz/astana/firm/70000001038414748" target="_blank" rel="noopener">Маршрут в 2ГИС</a>
+          <a class="btn line" href="tel:+77780010124">+7 778 001 01 24</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Bee Karting, крытый картинг в Астане</span><a href="https://instagram.com/bee_karting01" target="_blank" rel="noopener">Instagram</a><span>Демо-версия сайта</span></div></footer>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <div><small id="d-what"></small><b id="d-total"></b></div>
+  <button class="btn light" type="button" id="d-send" tabindex="-1">В WhatsApp</button>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <div class="dlg">
+    <h3 id="dlg-h">Сообщение в WhatsApp</h3>
+    <p class="wa" id="dlg-text"></p>
+    <p class="note" id="dlg-note"></p>
+    <div class="row">
+      <button class="btn line" type="button" data-close>Закрыть</button>
+      <a class="btn" id="dlg-go" href="#" target="_blank" rel="noopener">Открыть WhatsApp</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const DEMO = true;
+const WA_NUMBER = "77780010124";
+
+/* prices per kart, from the board at the track (2GIS photo, September 2026) */
+const KINDS = [
+  { id:"kart1", short:"1 место", name:"Картинг", sub:"1 место, бензин", prices:{5:5000,10:9000,15:13000} },
+  { id:"kart2", short:"2 места", name:"Картинг вдвоём", sub:"2 места, бензин", prices:{5:7000,10:11000,15:15000} },
+  { id:"drift", short:"Drift car", name:"Drift car", sub:"для детей, электро", prices:{5:4000,10:7000,15:10000} },
+];
+const MINS = [5,10,15];
+const MAX_KARTS = 8;
+/* opening hours: Mon–Thu 14–24, Fri–Sun 12–24; a start every 30 minutes (demo, ask the owner) */
+const OPEN = d => [5,6,0].includes(d.getDay()) ? 12 : 14;
+const CLOSE = 24;
+
+const $ = s => document.querySelector(s);
+const num = n => new Intl.NumberFormat("ru-RU").format(n).replace(/ /g," ");
+const WD = ["вс","пн","вт","ср","чт","пт","сб"];
+const MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+
+/* open now? */
+(() => {
+  const now = new Date(), h = now.getHours() + now.getMinutes()/60, o = OPEN(now);
+  const el = $("#open"), isOpen = h >= o && h < CLOSE;
+  el.classList.toggle("closed", !isOpen);
+  el.lastElementChild.textContent = isOpen ? "Открыто до 24:00" : (h < o ? `Откроемся в ${o}:00` : "Закрыто до завтра");
+})();
+
+/* price board */
+$("#price-rows").innerHTML = MINS.map(m => `<tr><td>${m} минут</td>${KINDS.map(k => `<td data-k="${k.short}, тг">${k.prices[m]}<u>тг</u></td>`).join("")}</tr>`).join("");
+
+/* booking */
+const days = Array.from({length:7}, (_,i) => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+i); return d; });
+const state = { min: 10, n: { kart1: 2, kart2: 0, drift: 0 }, day: 0 };
+
+$("#fleet").innerHTML = KINDS.map(k => `<div class="kart" data-k="${k.id}">
+  <span class="nm" id="nm-${k.id}">${k.name}<small>${k.sub}</small></span>
+  <span class="pr"></span>
+  <span class="stepper" role="group" aria-labelledby="nm-${k.id}">
+    <button type="button" data-d="-1" aria-label="Убрать: ${k.name}">−</button>
+    <output aria-live="polite">0</output>
+    <button type="button" data-d="1" aria-label="Добавить: ${k.name}">+</button>
+  </span></div>`).join("");
+$("#fleet").addEventListener("click", e => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  const id = b.closest(".kart").dataset.k;
+  state.n[id] = Math.min(MAX_KARTS, Math.max(0, state.n[id] + Number(b.dataset.d)));
+  render();
+});
+$("#mins").innerHTML = MINS.map(m => `<label class="chip"><input type="radio" name="min" value="${m}"><span>${m} минут</span></label>`).join("");
+$("#days").innerHTML = days.map((d,i) => `<label class="chip"><input type="radio" name="day" value="${i}"><span>${i===0?"сегодня":i===1?"завтра":WD[d.getDay()]}<small>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}</small></span></label>`).join("");
+
+function whenText(){
+  const d = days[state.day];
+  return `${["сегодня","завтра"][state.day] || WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`;
+}
+const picked = () => KINDS.filter(k => state.n[k.id] > 0);
+const count = () => KINDS.reduce((a,k) => a + state.n[k.id], 0);
+const total = () => KINDS.reduce((a,k) => a + state.n[k.id] * k.prices[state.min], 0);
+const kartsWord = n => n % 10 === 1 && n % 100 !== 11 ? "карт" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? "карта" : "картов";
+
+function render(){
+  document.querySelector(`#mins input[value="${state.min}"]`).checked = true;
+  document.querySelector(`#days input[value="${state.day}"]`).checked = true;
+  document.querySelectorAll(".kart").forEach(row => {
+    const k = KINDS.find(x => x.id === row.dataset.k), n = state.n[k.id];
+    row.classList.toggle("on", n > 0);
+    row.querySelector("output").textContent = n;
+    row.querySelector(".pr").textContent = `${num(k.prices[state.min])} тг за карт`;
+    row.querySelector('[data-d="-1"]').disabled = n <= 0;
+    row.querySelector('[data-d="1"]').disabled = n >= MAX_KARTS;
+  });
+  const c = count();
+  $("#t-name").textContent = `Заезд на ${state.min} минут`;
+  $("#t-when").textContent = whenText();
+  $("#t-rows").innerHTML = c ? picked().map(k => `<div><dt>${k.name} × ${state.n[k.id]}</dt><dd>${num(k.prices[state.min] * state.n[k.id])} тг</dd></div>`).join("")
+    : `<div><dt>Добавьте хотя бы один карт</dt><dd></dd></div>`;
+  $("#t-total").innerHTML = `${total()}<u>тг</u>`;
+  $("#send").disabled = !c;
+  $("#d-send").disabled = !c;
+  $("#d-what").textContent = `${state.min} мин, ${c} ${kartsWord(c)}, ${whenText()}`;
+  $("#d-total").textContent = `${total()} тг`;
+}
+$("#form").addEventListener("change", e => {
+  const t = e.target;
+  if (t.name === "min") state.min = +t.value;
+  if (t.name === "day") state.day = +t.value;
+  render();
+});
+
+/* reviews: real 2GIS reviews picked for the demo (names shortened) */
+const REVIEWS = [
+  { name:"Zhanseit I.", date:"3 апреля 2026", text:"Второй раз приезжаем сюда покататься и ощутить скорость/адреналин и остальные позитивные эмоции. А когда плавно заходишь в дрифт на повороте, вообще что-то с чем-то. Короче, будем приезжать ещё." },
+  { name:"Аниса К.", date:"7 ноября 2026", text:"Сходили всей семьей и покатались впервые на машинках! Эмоции и ощущения супер, дети в восторге! Администраторы Гульназ и Дарига очень приветливые, отзывчивые, вежливые и заботливые💐⭐🥳! Парни инструкторы профи✊! Пусть будет много клиентов и любимое дело процветает🤝" },
+  { name:"Лилия С.", date:"26 августа 2026", text:"Очень классно проводить время с друзьями, интересно\nПолучаешь дозу адреналина за 10 минут 🤩\nНе в первый раз посещаю этот картинг\nМашины отличные, по сравнению с другими картингами\nСоветую 👍🏻" },
+  { name:"deja_vu 0225", date:"29 октября 2026", text:"лучший картинг в Астане) если не хватает адреналина, то тебе однозначно сюда" },
+  { name:"Aizhan lovely", date:"6 сентября 2026", text:"часто ходим, ребенку нравится, классные эмоции каждый раз, на адреналине🔥🔥🔥" },
+  { name:"City spirit", date:"6 февраля 2026", text:"Сегодня посетила это место и мне Очень понравилось! Все было классно, девушка на кассе вообще супер, вежливая, на все вопросы и просьбы отвечала с улыбкой. Инструктора ребята тоже классные, все четко и ясно объяснили, помогли подсказали во всем! Спасибо 👍" },
+  { name:"Het", date:"4 августа 2026", text:"Класс вообще отлично 20 минут будто 30 вообще кайф" },
+];
+(() => {
+  const track = $("#rv-track"), url = "https://2gis.kz/astana/firm/70000001038414748/tab/reviews";
+  const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const ini = n => n.replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase() || n[0];
+  track.innerHTML = REVIEWS.map(r => `<figure class="rv-card">
+    <figcaption class="rv-who"><span class="rv-ava" aria-hidden="true">${esc(ini(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.date}, 2ГИС</small></span></figcaption>
+    <p class="st" aria-label="5 из 5">★★★★★</p>
+    <blockquote>${esc(r.text)}</blockquote>
+    <a href="${url}" target="_blank" rel="noopener">Отзыв в 2ГИС</a>
+  </figure>`).join("");
+  const prev = $("#rv-prev"), next = $("#rv-next");
+  const step = () => (track.querySelector(".rv-card")?.offsetWidth || 300) + 16;
+  const sync = () => { prev.disabled = track.scrollLeft < 8; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8; };
+  prev.onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
+  next.onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
+  track.addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync); sync();
+})();
+
+/* whatsapp preview */
+const dlg = $("#dlg");
+function openWA(text){
+  $("#dlg-text").textContent = text;
+  const go = $("#dlg-go");
+  if (DEMO) {
+    $("#dlg-note").textContent = "Это демо: сообщение никуда не отправится. На готовом сайте кнопка сразу откроет чат с администратором.";
+    go.removeAttribute("href"); go.setAttribute("aria-disabled","true"); go.style.opacity = ".45"; go.style.pointerEvents = "none";
+  } else {
+    $("#dlg-note").textContent = "";
+    go.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  }
+  dlg.showModal();
+}
+const bookingText = () => `Здравствуйте! Хотим приехать на картинг, заезд ${state.min} минут.\n${picked().map(k => `${k.name} (${k.sub}): ${state.n[k.id]}`).join("\n")}\nКогда: ${whenText()}.\nИтого ${num(total())} тг.`;
+$("#send").onclick = () => openWA(bookingText());
+$("#d-send").onclick = () => openWA(bookingText());
+$("#group-btn").onclick = () => openWA("Здравствуйте! Хотим приехать компанией.\nНас: \nКогда: \nПовод: день рождения");
+dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+
+render();
+
+/* mobile dock: shown while the form is on screen and the ticket is not */
+(() => {
+  const dock = $("#dock"), seen = new Map();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => seen.set(e.target.id, e.isIntersecting));
+    const on = seen.get("form") && !seen.get("ticket");
+    dock.classList.toggle("on", !!on);
+    dock.setAttribute("aria-hidden", on ? "false" : "true");
+    $("#d-send").tabIndex = on ? 0 : -1;
+  });
+  io.observe($("#form")); io.observe($("#ticket"));
+})();
+
+/* start lights: five reds, random hold, lights out, measure the tap */
+(() => {
+  const lights = [...document.querySelectorAll("#lights i")], out = $("#readout"), btn = $("#go");
+  let phase = "idle", timers = [], outAt = 0, best = 0;
+  try { best = Number(localStorage.getItem("bee-best")) || 0; } catch {}
+  const show = (big, small) => { out.innerHTML = `${big}<small>${small}</small>`; };
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const reset = () => { clear(); lights.forEach(l => l.classList.remove("on")); };
+  function start(){
+    reset(); phase = "lighting"; btn.textContent = "Жмите, когда погаснут";
+    show("0.000", "ждём огни");
+    lights.forEach((l,i) => timers.push(setTimeout(() => l.classList.add("on"), 600 * (i+1))));
+    const hold = 600 * 5 + 400 + Math.random() * 2200;
+    timers.push(setTimeout(() => { lights.forEach(l => l.classList.remove("on")); outAt = performance.now(); phase = "go"; }, hold));
+  }
+  function press(){
+    if (phase === "idle" || phase === "done") return start();
+    if (phase === "lighting") { reset(); phase = "done"; btn.textContent = "Ещё раз"; return show("—", "Фальстарт: огни ещё горели"); }
+    const s = (performance.now() - outAt) / 1000;
+    phase = "done"; btn.textContent = "Ещё раз";
+    if (!best || s < best) { best = s; try { localStorage.setItem("bee-best", String(s)); } catch {} }
+    show(s.toFixed(3), `секунды${best ? `, лучший результат ${best.toFixed(3)}` : ""}`);
+  }
+  btn.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button === 0) { e.preventDefault(); press(); } });
+  btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); press(); } });
+})();
+</script>
+</body>
+</html>
