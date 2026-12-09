@@ -77,7 +77,8 @@ button{font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-s
   var(--slab)}
 .lane::before,.lane::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--checker);background-size:12px 12px}
 .lane::before{top:0}.lane::after{bottom:0}
-#kart3d{position:fixed;left:0;top:0;width:100vw;pointer-events:none;z-index:30;visibility:hidden}
+/* the kart canvas lives inside the lane it drives on, so native (iOS momentum) scrolling moves it with the road */
+#kart3d{position:absolute;left:0;width:100%;pointer-events:none;z-index:2}
 
 /* the board: prices + start lights */
 .board{background:var(--ink);color:#f1efe9;padding:clamp(64px,9vw,120px) var(--pad)}
@@ -646,7 +647,7 @@ async function boot(THREE){
 
   const canvas = document.createElement("canvas");
   canvas.id = "kart3d"; canvas.setAttribute("aria-hidden", "true");
-  document.body.append(canvas);
+  lanes[0].append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
@@ -674,7 +675,7 @@ async function boot(THREE){
   const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000);
   let W = 0, H = 0, L = 0;
   function resize(){
-    W = innerWidth; L = Math.min(230, Math.max(130, W * .2)); H = Math.round(L * 1.1);
+    W = document.documentElement.clientWidth; L = Math.min(230, Math.max(130, W * .2)); H = Math.round(L * 1.1);
     renderer.setSize(W, H, false); canvas.style.height = H + "px";
     camera.left = 0; camera.right = W; camera.top = H; camera.bottom = 0; camera.updateProjectionMatrix();
     kart.scale.setScalar(L / longest);
@@ -693,12 +694,12 @@ async function boot(THREE){
     let lane = null, best = Infinity;
     for (const l of lanes) { const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
       const d = Math.abs(r.top + r.height / 2 - vh / 2); if (d < best) { best = d; lane = l; } }
-    if (!lane) { canvas.style.visibility = "hidden"; shownLane = null; return; }
-    canvas.style.visibility = "visible";
+    if (!lane) return;
+    if (lane !== shownLane) { lane.append(canvas); shownLane = lane; }
 
     const r = lane.getBoundingClientRect();
     const p = ease((vh - r.top) / (vh + r.height));            /* 0 when the lane enters at the bottom, 1 when it leaves at the top */
-    canvas.style.transform = `translate3d(0,${Math.round(r.top + r.height / 2 - H * .62)}px,0)`;
+    canvas.style.top = Math.round(r.height / 2 - H * .62) + "px";
     kart.position.set(-L + p * (W + 2 * L), H * .45, 0);
 
     yaw += ((dir > 0 ? 0 : Math.PI) - yaw) * .18;             /* turn around smoothly when scrolling back */
