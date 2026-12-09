@@ -174,21 +174,26 @@ h2{margin:0;font:800 clamp(32px,4.2vw,56px)/1 var(--display);letter-spacing:-.00
 .rv-score{margin:0;font:800 clamp(110px,17vw,220px)/.8 var(--display);letter-spacing:-.03em}
 .rv h2{margin:0}
 .rv-stars{margin:10px 0 0;font-size:26px;letter-spacing:4px;line-height:1}
-.rv-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;max-width:1200px;margin:clamp(32px,5vw,56px) auto 0;padding:4px 2px 18px}
-.rv-track::-webkit-scrollbar{display:none}
-.rv-card{flex:0 0 min(360px,84%);scroll-snap-align:start;margin:0;display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;border-radius:8px;background:#fffdf4;box-shadow:0 1px 0 rgba(21,19,15,.12),0 10px 24px -14px rgba(21,19,15,.45)}
+.rv-view{max-width:1200px;margin:clamp(32px,5vw,56px) auto 0;padding:4px 0 18px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rv-track{--per:3;display:flex;gap:16px;will-change:transform}
+.rv-track.anim{transition:transform 600ms var(--ease-out)}
+@media (max-width:999px){.rv-track{--per:2}}
+@media (max-width:599px){.rv-track{--per:1.12}}
+.rv-card{flex:0 0 calc((100% - (var(--per) - 1) * 16px) / var(--per));min-width:0;margin:0;display:flex;flex-direction:column;gap:12px;padding:22px 22px 20px;border-radius:8px;background:#fffdf4;box-shadow:0 1px 0 rgba(21,19,15,.12),0 10px 24px -14px rgba(21,19,15,.45)}
 .rv-who{display:flex;align-items:center;gap:12px}
 .rv-ava{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--board);font:800 17px/1 var(--display)}
 .rv-who b{display:block;font-size:16px}
 .rv-who small{display:block;font-size:13px;color:var(--dim)}
 .rv-card .st{color:#e3a400;font-size:19px;letter-spacing:2px;line-height:1}
-.rv-card blockquote{margin:0;font-size:16px;line-height:1.5;white-space:pre-line;flex:1}
+.rv-card blockquote{margin:0;font-size:16px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.rv-card.open blockquote{-webkit-line-clamp:unset;display:block}
+.rv-more{align-self:flex-start;margin-top:-4px;padding:0;border:0;background:none;font:600 14px/1.3 var(--text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rv-card .src{margin-top:auto}
 .rv-card a{align-self:flex-start;font-size:13px;font-weight:600;color:var(--dim);text-underline-offset:3px}
 .rv-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
 .rv-nav{display:flex;gap:8px}
 .rv-nav button{width:48px;height:48px;border:0;border-radius:6px;background:var(--ink);color:var(--board);font-size:26px;line-height:1;transition:transform 120ms var(--ease-out),opacity 150ms ease}
 .rv-nav button:active{transform:scale(.94)}
-.rv-nav button:disabled{opacity:.3;cursor:default}
 @media (max-width:640px){.rv-nav{display:none}}
 @media (max-width:640px){.rv{grid-template-columns:1fr;gap:12px}}
 .find{padding:clamp(64px,9vw,120px) var(--pad);background:var(--concrete)}
@@ -370,7 +375,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <p class="lede">4,8 из 5 по 1539 оценкам, 544 отзыва. Вот что пишут те, кто уже катался.</p>
     </div>
   </div>
-  <div class="rv-track" id="rv-track" tabindex="0" aria-label="Отзывы гостей из 2ГИС"></div>
+  <div class="rv-view" id="rv-view" aria-roledescription="карусель" aria-label="Отзывы гостей из 2ГИС"><div class="rv-track" id="rv-track"></div></div>
   <div class="wrap rv-foot">
     <a class="btn" href="https://2gis.kz/astana/firm/70000001038414748/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС</a>
     <span class="rv-nav">
@@ -533,37 +538,57 @@ const REVIEWS = [
   const track = $("#rv-track"), url = "https://2gis.kz/astana/firm/70000001038414748/tab/reviews";
   const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const ini = n => n.replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase() || n[0];
-  track.innerHTML = REVIEWS.map(r => `<figure class="rv-card">
+  const card = (r, clone) => `<figure class="rv-card"${clone ? ' aria-hidden="true"' : ""}>
     <figcaption class="rv-who"><span class="rv-ava" aria-hidden="true">${esc(ini(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.date}, 2ГИС</small></span></figcaption>
     <p class="st" aria-label="5 из 5">★★★★★</p>
     <blockquote>${esc(r.text)}</blockquote>
-    <a href="${url}" target="_blank" rel="noopener">Отзыв в 2ГИС</a>
-  </figure>`).join("");
-  const prev = $("#rv-prev"), next = $("#rv-next");
-  const step = () => (track.querySelector(".rv-card")?.offsetWidth || 300) + 16;
-  const sync = () => { prev.disabled = track.scrollLeft < 8; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8; };
-  prev.onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
-  next.onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
-  track.addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync); sync();
+    <button class="rv-more" type="button"${clone ? ' tabindex="-1"' : ""}>Читать полностью</button>
+    <a class="src" href="${url}" target="_blank" rel="noopener"${clone ? ' tabindex="-1"' : ""}>Отзыв в 2ГИС</a>
+  </figure>`;
+  /* slider like a Swiper loop: three copies of the list, we start on the middle one and, after each
+     move, quietly jump back into the middle copy, so it never runs out in either direction */
+  const N = REVIEWS.length, view = $("#rv-view");
+  track.innerHTML = [0,1,2].map(c => REVIEWS.map(r => card(r, c !== 1)).join("")).join("");
+  const cards = [...track.children];
+  let idx = N, step = 0;
+  const place = animate => { track.classList.toggle("anim", animate); track.style.transform = `translate3d(${-idx * step}px,0,0)`; };
+  const measure = () => { step = cards[0].getBoundingClientRect().width + 16; place(false); };
+  const go = d => { idx += d; place(true); };
+  track.addEventListener("transitionend", e => { if (e.target === track && (idx < N || idx >= 2 * N)) { idx = N + ((idx - N) % N + N) % N; place(false); } });
+  measure(); addEventListener("resize", measure);
 
-  /* autoplay: one card every 4 s, back to the start after the last; pauses while the user
-     hovers, touches or focuses the carousel, while it is off screen, and for reduced motion */
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let visible = false, held = false, timer = 0;
-  const tick = () => {
-    if (!visible || held || document.hidden) return;
-    const atEnd = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
-    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + step(), behavior: "smooth" });
-  };
-  const restart = () => { clearInterval(timer); timer = setInterval(tick, 4000); };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) restart(); }, { threshold: .4 }).observe(track);
-  const hold = () => { held = true; }, release = () => { held = false; restart(); };
-  track.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold(); });
-  track.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") release(); });
-  track.addEventListener("touchstart", hold, { passive: true });
-  track.addEventListener("touchend", () => setTimeout(release, 3000), { passive: true });
-  track.addEventListener("focusin", hold); track.addEventListener("focusout", release);
-  [prev, next].forEach(b => b.addEventListener("click", restart));
+  /* «Читать полностью»: show the "more" button only where the text is really cut */
+  const markLong = () => cards.forEach(c => { const q = c.querySelector("blockquote"); c.querySelector(".rv-more").hidden = !c.classList.contains("open") && q.scrollHeight <= q.clientHeight + 2; });
+  markLong(); addEventListener("resize", markLong); document.fonts?.ready.then(markLong);
+  track.addEventListener("click", e => {
+    const b = e.target.closest(".rv-more"); if (!b) return;
+    const c = b.closest(".rv-card"), open = c.classList.toggle("open");
+    b.textContent = open ? "Свернуть" : "Читать полностью"; held = open || hovering;
+  });
+
+  const prev = $("#rv-prev"), next = $("#rv-next");
+  prev.onclick = () => { go(-1); restart(); };
+  next.onclick = () => { go(1); restart(); };
+
+  /* swipe with a finger (or drag with a mouse); vertical page scrolling still works (touch-action: pan-y) */
+  let x0 = null, dx = 0, dragging = false;
+  view.addEventListener("pointerdown", e => { if (e.button > 0 || e.target.closest("a,button")) return; x0 = e.clientX; dx = 0; dragging = true; track.classList.remove("anim"); });
+  view.addEventListener("pointermove", e => { if (!dragging) return; dx = e.clientX - x0; track.style.transform = `translate3d(${-idx * step + dx}px,0,0)`; });
+  const end = () => { if (!dragging) return; dragging = false;
+    if (Math.abs(dx) > Math.min(60, step * .18)) go(dx < 0 ? 1 : -1); else place(true);
+    restart(); };
+  view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end); view.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") end(); });
+
+  /* autoplay: one card every 5 s, forever; waits while the mouse is over it, while a review is
+     open, while it is off screen or the tab is hidden; no autoplay with reduced motion */
+  let held = false, hovering = false, visible = false, timer = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tick = () => { if (visible && !held && !dragging && !document.hidden) go(1); };
+  function restart(){ clearInterval(timer); if (!reduce) timer = setInterval(tick, 5000); }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: .3 }).observe(view);
+  view.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; held = true; } });
+  view.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hovering = false; held = cards.some(c => c.classList.contains("open")); } });
+  restart();
 })();
 
 /* whatsapp preview */
