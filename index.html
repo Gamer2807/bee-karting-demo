@@ -70,6 +70,14 @@ button{font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-s
 .shot figcaption{position:absolute;z-index:1;right:16px;bottom:14px;color:#fff;font-size:13px;opacity:.75}
 
 .checker{height:18px;background:var(--checker)}
+/* lanes: full-width track bands the 3D kart drives along while they scroll past */
+.lane{position:relative;height:clamp(96px,11vw,132px);background:
+  linear-gradient(var(--ink),var(--ink)) 0 50%/100% 0 no-repeat,
+  repeating-linear-gradient(90deg,rgba(245,196,0,.55) 0 36px,transparent 36px 72px) 0 50%/100% 3px no-repeat,
+  var(--slab)}
+.lane::before,.lane::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--checker);background-size:12px 12px}
+.lane::before{top:0}.lane::after{bottom:0}
+#kart3d{position:fixed;left:0;top:0;width:100vw;pointer-events:none;z-index:30;visibility:hidden}
 
 /* the board: prices + start lights */
 .board{background:var(--ink);color:#f1efe9;padding:clamp(64px,9vw,120px) var(--pad)}
@@ -276,7 +284,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
          sizes="(max-width:760px) 100vw, 52vw" alt="Карт на трассе в подземном паркинге" fetchpriority="high" decoding="async">
   </figure>
 </section>
-<div class="checker" aria-hidden="true"></div>
+<div class="lane" data-lane aria-hidden="true"></div>
 
 <section class="board" id="prices" aria-labelledby="p-h">
   <div class="wrap">
@@ -350,6 +358,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   </div>
 </section>
 
+<div class="lane" data-lane aria-hidden="true"></div>
+
 <section class="reviews" id="reviews" aria-labelledby="r-h">
   <div class="wrap rv">
     <p class="rv-score" aria-hidden="true">4,8</p>
@@ -368,6 +378,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </span>
   </div>
 </section>
+
+<div class="lane" data-lane aria-hidden="true"></div>
 
 <section class="find" id="find" aria-labelledby="f-h">
   <div class="wrap">
@@ -614,6 +626,92 @@ render();
   btn.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button === 0) { e.preventDefault(); press(); } });
   btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); press(); } });
 })();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* 3D kart ("Kart" by scaranto, Public Domain, poly.pizza/m/fLovOv3TAH) that drives along each .lane
+   as the lane scrolls through the screen. Decorative: no kart at all without WebGL or with reduced motion. */
+const lanes = [...document.querySelectorAll("[data-lane]")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glOK = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })();
+if (lanes.length && !reduce && glOK) {
+  const start = () => import("three").then(boot).catch(() => {});
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); start(); } }, { rootMargin: "600px 0px" });
+  lanes.forEach(l => near.observe(l));
+}
+
+async function boot(THREE){
+  const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+  const gltf = await new GLTFLoader().loadAsync("assets/kart.glb");
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "kart3d"; canvas.setAttribute("aria-hidden", "true");
+  document.body.append(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x5a5348, 3));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(-200, 400, 500); scene.add(sun);
+
+  /* brand colours: the blue frame and seat become board yellow, the darkest navy bits ink */
+  const yellow = new THREE.Color("#f5c400"), ink = new THREE.Color("#1d1b17"), hsl = {};
+  gltf.scene.traverse(o => { if (!o.isMesh) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      m.color.getHSL(hsl);
+      if (hsl.h > .55 && hsl.h < .78 && hsl.s > .3) m.color.copy(hsl.l > .02 ? yellow : ink);
+    });
+  });
+
+  /* centre the model and wrap it so we can steer (yaw) and tilt it around its middle */
+  const model = gltf.scene, box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+  model.position.sub(box.getCenter(new THREE.Vector3()));
+  const kart = new THREE.Group(), body = new THREE.Group();
+  body.add(model); kart.add(body); scene.add(kart);
+  const longest = Math.max(size.x, size.z);
+  const FORWARD = size.x >= size.z ? 0 : Math.PI / 2;   /* turn the model's long axis onto +x */
+
+  const camera = new THREE.OrthographicCamera(0, 1, 1, 0, -2000, 2000);
+  let W = 0, H = 0, L = 0;
+  function resize(){
+    W = innerWidth; L = Math.min(230, Math.max(130, W * .2)); H = Math.round(L * 1.1);
+    renderer.setSize(W, H, false); canvas.style.height = H + "px";
+    camera.left = 0; camera.right = W; camera.top = H; camera.bottom = 0; camera.updateProjectionMatrix();
+    kart.scale.setScalar(L / longest);
+  }
+  resize(); addEventListener("resize", () => { resize(); kick(); });
+
+  let dir = 1, yaw = 0, lastY = scrollY, speed = 0, raf = 0, shownLane = null;
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t;
+  function frame(){
+    raf = 0;
+    const vh = innerHeight, y = scrollY, dy = y - lastY; lastY = y;
+    if (Math.abs(dy) > .5) dir = dy > 0 ? 1 : -1;
+    speed += (Math.min(Math.abs(dy), 60) - speed) * .2;
+
+    /* the lane closest to the middle of the screen */
+    let lane = null, best = Infinity;
+    for (const l of lanes) { const r = l.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) continue;
+      const d = Math.abs(r.top + r.height / 2 - vh / 2); if (d < best) { best = d; lane = l; } }
+    if (!lane) { canvas.style.visibility = "hidden"; shownLane = null; return; }
+    canvas.style.visibility = "visible";
+
+    const r = lane.getBoundingClientRect();
+    const p = ease((vh - r.top) / (vh + r.height));            /* 0 when the lane enters at the bottom, 1 when it leaves at the top */
+    canvas.style.transform = `translate3d(0,${Math.round(r.top + r.height / 2 - H * .62)}px,0)`;
+    kart.position.set(-L + p * (W + 2 * L), H * .45, 0);
+
+    yaw += ((dir > 0 ? 0 : Math.PI) - yaw) * .18;             /* turn around smoothly when scrolling back */
+    kart.rotation.set(.42, FORWARD + yaw - .35 * Math.cos(yaw), 0);
+    body.rotation.z = -Math.min(speed, 40) / 40 * .12 * dir;   /* lean back a little under acceleration */
+    body.position.y = Math.sin(y * .05) * speed * .02;          /* engine bob */
+    renderer.render(scene, camera);
+    if (Math.abs((dir > 0 ? 0 : Math.PI) - yaw) > .01 || speed > .3) kick();
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+  addEventListener("scroll", kick, { passive: true });
+  kick();
+}
 </script>
 </body>
 </html>
